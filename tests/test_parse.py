@@ -63,3 +63,15 @@ def test_parse_parts():
     assert parse_parts(year=None).text is None
     assert parse_parts(year=2001, month=3, day=0).text == "2001-03"
     assert parse_parts(year=2001, month="03", day="0").text == "2001-03"
+
+
+def test_non_ascii_digits():
+    # Arabic-Indic (U+0660-U+0669) and Extended Arabic-Indic (U+06F0-U+06F9)
+    # digits are decimal digits and read like their ASCII equivalents:
+    assert normalize_date("٢٠٢٤-٠١-٠١") == "2024-01-01"
+    assert normalize_date("۲۰۲۴-۰۱-۰۱") == "2024-01-01"
+    assert normalize_date("٢٠٢٤") == "2024"
+    assert normalize_date("2024-٠١-01") == "2024-01-01"
+    assert normalize_date("٢٠٢٤-٠٣-١٥T١٠:٣٠:٠٠") == "2024-03-15T10:30:00"
+    assert parse("٢٠٢٤-٠٣").precision == Precision.MONTH
+    assert normalize_date("٢٠٢٤-٠٢-٣١") is None

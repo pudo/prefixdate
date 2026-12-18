@@ -1,5 +1,6 @@
 import logging
 import re
+import unicodedata
 from datetime import UTC, date, datetime, timedelta, timezone
 from functools import total_ordering
 from re import Match
@@ -24,6 +25,17 @@ REGEX = re.compile(
     r"?)?)?)?)?)?)?)?)?.*"
 )
 
+DIGIT = re.compile(r"\d")
+
+
+def ascii_digits(text: str) -> str:
+    """Replace decimal digits from any script (e.g. Arabic-Indic ٠-٩ or
+    Extended Arabic-Indic ۰-۹) with their ASCII equivalents, so that a date
+    like "٢٠٢٤-٠١-٠١" is read the same way as "2024-01-01"."""
+    if text.isascii():
+        return text
+    return DIGIT.sub(lambda m: str(unicodedata.decimal(m.group())), text)
+
 
 @total_ordering
 class DatePrefix:
@@ -44,6 +56,8 @@ class DatePrefix:
 
     def _parse(self, raw: Raw, pcn: Precision) -> tuple[Precision, datetime | None]:
         try:
+            if isinstance(raw, str):
+                raw = ascii_digits(raw)
             match = cast(Match[str], REGEX.match(raw))  # type: ignore
         except TypeError:
             if isinstance(raw, datetime):

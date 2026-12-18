@@ -84,3 +84,9 @@ def test_two_digit_year_base():
     # The base year reaches parse_format through parse_formats.
     prefix = parse_formats("16-07-68", ["%Y-%m-%d", "%d-%m-%y"], 1926)
     assert prefix.text == "1968-07-16"
+
+
+def test_parse_format_non_ascii_digits():
+    assert parse_format("١٥/٠٣/٢٠٢٤", "%d/%m/%Y").text == "2024-03-15"
+    assert parse_format("۱۵/۰۳/۲۰۲۴", "%d/%m/%Y").text == "2024-03-15"
+    assert parse_format("٠٣/٢٠٢٤", "%m/%Y").text == "2024-03"
