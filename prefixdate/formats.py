@@ -4,7 +4,7 @@ from collections.abc import Iterable
 from datetime import date, datetime
 from functools import lru_cache
 
-from prefixdate.parse import DatePrefix, Raw
+from prefixdate.parse import DatePrefix, Raw, ascii_digits
 from prefixdate.precision import Precision
 
 log = logging.getLogger(__name__)
@@ -71,6 +71,8 @@ def parse_format(
         return DatePrefix(raw)
     elif raw is None:
         return DatePrefix(None, precision=Precision.EMPTY)
+    if isinstance(raw, str):
+        raw = ascii_digits(raw)
     try:
         dt = datetime.strptime(raw, format)
         precision = format_precision(format)
